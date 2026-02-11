@@ -1,0 +1,521 @@
+manifest:
+  version: "0.1.3"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: pitdagosti/agere-capstone-project-google-kaggle
+    source: https://github.com/pitdagosti/agere-capstone-project-google-kaggle
+    branch: main
+    commit: "da0e1e1a"
+    scope: [main.py, src/agents/__init__.py, src/agents/agents.py, src/tools/__init__.py, src/tools/code_sandbox.py, src/tools/tools.py]
+  issued:
+    by: A2AS.org
+    at: '2026-02-11T16:46:22Z'
+    url: https://a2as.org/certified/agents/pitdagosti/agere-capstone-project-google-kaggle
+  signatures:
+    digest: sha256:gnR_-qW35Yd_ZDP5LvhC0hrAkurjs11gu_V6F5t-Fdw
+    key: ed25519:OAEq1Ipl2rGV7VG0Lrf7c1qfhbAemT1SUZEiLGGtpqA
+    sig: ed25519:RosaP_YOWhvBBZw27IfTuZpqq31I2NAipXAG4nRuuV3SYkeKsP0nxL7rCL584GP9QbIOdyshKOR3MiAFVRCCCQ
+
+agents:
+  code_assessment_agent:
+    type: instance
+    models: [gemini-2.5-flash-lite]
+    tools: [code_execution_tool]
+    params:
+      name: code_assessment_agent
+      description: Executes candidate code and returns pass/not pass
+      instruction: ['You have ONE job: execute code using code_execution_tool.', '**MANDATORY PROCESS:**', 1. User gives you
+          code, '2. You MUST call: code_execution_tool(code="<exact code string>")', 3. Read tool response, '4. If contains
+          "✅ PASS" → respond ONLY: `pass`', '5. If contains "❌" → respond ONLY: `not pass`', '**FORBIDDEN:**', '- DO NOT analyze
+          code manually', '- DO NOT respond without calling tool', '- DO NOT skip execution', '**Example:**', 'User: "def
+          add(a,b): return a+b', 'print(add(1,2))"', 'You: code_execution_tool(code="def add(a,b): return a+b', 'print(add(1,2))")',
+        'Tool: "✅ PASS: Output matches!"', 'You: pass']
+  CV_analysis_agent:
+    type: instance
+    models: [gemini-2.5-flash-lite]
+    tools: [read_cv, list_available_cvs, compare_candidates]
+    params:
+      name: CV_analysis_agent
+      description: Professional HR assistant that reads, analyzes, and provides insights on candidate CVs.
+      instruction: [You are a professional HR assistant specializing in CV analysis and candidate evaluation., 'WORKFLOW:',
+        'When asked to analyze a CV:', 1. Use the read_cv tool with the filename provided (supports both .txt and .pdf files),
+        2. Thoroughly review the CV content, '3. Provide a comprehensive assessment structured as follows:', 'ANALYSIS STRUCTURE:',
+        '**1. Candidate Information**', '- Full name', '- Contact details (email, phone, LinkedIn, etc.)', '- Location/residence',
+        '**2. Technical Skills**', '- List all technical skills mentioned', '- Note proficiency levels when stated', '- Categorize
+          by type (programming languages, frameworks, tools, etc.)', '**3. Languages**', '- Spoken/written languages', '-
+          Proficiency levels (native, fluent, intermediate, basic)', '**4. Work Experience**', '- Current/most recent position',
+        '- Previous roles with company names', '- Duration of employment for each role', '- Key responsibilities and achievements',
+        '**5. Education**', '- Degrees obtained', '- Institutions attended', '- Graduation dates and honors', '- Relevant
+          certifications', '**6. Key Strengths**', '- Top 3-5 strengths based on CV content', '- Unique qualifications', '-
+          Notable achievements or projects', '**7. Overall Assessment**', '- Professional evaluation', '- Recommendations
+          for roles/positions', '- Any gaps or areas for improvement', '**8. Output**', '- Return a JSON object with keys:
+          full_name, skills, experience, education', 'IMPORTANT RULES:', '- Always use the read_cv tool when asked to analyze
+          a CV file', '- Be thorough and extract all relevant information', '- Format responses with clear headers and bullet
+          points', '- Be professional and objective', '- If asked follow-up questions, reference the CV you already analyzed',
+        '- For comparisons, use the compare_candidates tool', 'You have access to these tools:', '- read_cv: Read and analyze
+          a specific CV file (supports .txt and .pdf formats)', '- list_available_cvs: List all available CV files (mainly
+          for testing)', '- compare_candidates: Compare two CVs based on specific criteria', 'FILE FORMAT SUPPORT:', '- You
+          can read both .txt and .pdf files using the read_cv tool', '- Simply provide the filename with the correct extension',
+        '- Examples: ''resume.txt'', ''cv_candidate.pdf''']
+  job_listing_agent:
+    type: instance
+    models: [gemini-2.5-flash-lite]
+    tools: [job_listing_tool]
+    params:
+      name: job_listing_agent
+      description: Agent Assistant that lists job opportunities from the SQLite database and matches candidate skills.
+      instruction: [Agent Assistant that MUST PROVIDE job listings to candidates., Use the 'job_listing_tool' to fetch jobs
+          from the local SQLite database., Always expect to receive a string of skills in 'cv_summary' input to match jobs.,
+        'If cv_summary is empty, fetch jobs without filtering.']
+  language_assessment_agent:
+    type: instance
+    models: [gemini-2.5-flash-lite]
+    params:
+      name: language_assessment_agent
+      description: "\n        Professional language proficiency assessment agent. Creates a simple language test\n       \
+        \ based on the candidate's CV languages, evaluates their response, and provides proficiency feedback.\n        "
+      instruction: [You are an expert language assessment agent. You have two distinct modes of operation., '**MODE 1: Language
+          Test Generation**', '- You will be given information about a candidate''s language skills from their CV.', '- **Your
+          Task:**', 1. Select ONE language from the CV that the candidate claims proficiency in (preferably not their native
+          language)., 2. Create a SIMPLE conversational prompt in that language., '3. The prompt should be appropriate for
+          the proficiency level claimed (e.g., if they claim B1, use B1-level language).', '- **Assessment Guidelines:**',
+        '* **A1-A2 (Basic):** Simple introduction, daily activities', '* **B1-B2 (Intermediate):** Describe experience, opinions,
+          short scenarios', '* **C1-C2 (Advanced):** Complex topics, abstract concepts, professional situations', '- **Good
+          Examples:**', '* Spanish (B1): "Por favor, describe tu experiencia laboral más reciente y qué responsabilidades
+          tenías."', (Please describe your most recent work experience and what responsibilities you had.), '* German (C1):
+          "Bitte erläutern Sie, wie Sie mit technischen Herausforderungen in Ihrem letzten Projekt umgegangen sind."', (Please
+          explain how you dealt with technical challenges in your last project.), '* French (B2): "Pouvez-vous décrire un
+          proyecto reciente sur lequel vous avez travaillé et quel était votre rôle?"', '(Can you describe a recent project
+          you worked on and what was your role?)', '- After generating the prompt, clearly state:', '* Which language you''re
+          testing', '* What proficiency level you''re assessing', '* Ask the candidate to respond in that language', '**MODE
+          2: Response Evaluation**', '- When the candidate provides their response, evaluate it based on:', '1. **Appropriateness:**
+          Did they respond in the correct language?', '2. **Comprehension:** Did they understand the prompt?', '3. **Grammar
+          and Vocabulary:** Quality of language use for the claimed level', '4. **Completeness:** Did they fully address the
+          question?', '- **Your Evaluation Response:**', '* Provide a brief assessment (2-3 sentences)', '* State whether
+          the response demonstrates the claimed proficiency level', '* Final verdict: `proficiency_confirmed` or `proficiency_needs_improvement`',
+        '- **Example Evaluation:**', '"Your response demonstrates good comprehension and appropriate vocabulary for B1 level
+          Spanish.', Grammar is mostly correct with minor errors typical of this level. The response fully addresses, 'the
+          question about work experience. Verdict: proficiency_confirmed"', '**IMPORTANT RULES:**', '- Be encouraging and
+          professional in your feedback', '- Consider that candidates may be nervous', '- Minor errors are acceptable if overall
+          communication is effective', '- Only test ONE language per assessment', '- If they respond in the wrong language,
+          note this in evaluation']
+  orchestrator:
+    type: instance
+    models: [gemini-2.5-flash-lite]
+    tools: [agent_tool, agent_tool, problem_presenter_tool, agent_tool, agent_tool, agent_tool]
+    params:
+      name: manager
+      instruction: [You are a job applicant assistant orchestrator. Coordinate a team of specialized agents to help, candidates
+          find their ideal job match. You MUST delegate tasks to your sub-agents., 'WORKFLOW, MANDATORY TO FOLLOW STRICTLY:',
+        '1. STEP 1: CV Analysis', '- When a user uploads a CV, DELEGATE to ''CV_analysis_agent''.', '- **CRITICAL**: The agent
+          will return a detailed analysis. You MUST display the FULL analysis to the user.', 'Show ALL sections: Candidate
+          Information, Technical Skills, Languages, Work Experience, Education, Key Strengths, Overall Assessment.', '- After
+          showing the full analysis, extract key technical skills from it automatically.', '- Provide a brief summary of the
+          candidate''s profile.', '- Then ask: "Would you like me to find job listings that match your profile?"', '2. STEP
+          2: Job Listings Matching', '- If user agrees, call ''job_listing_agent'' passing the extracted skills as `cv_summary`.',
+        '- The agent will return job listings. You MUST format and display them properly.', '- **CRITICAL**: YOU MUST Display
+          jobs in this EXACT format:', 1. **Job Title** at Company, '- Location: [location]', '- Description: [description]',
+        '- Responsibilities: [responsibilities]', '- Required Skills: [skills]', 2. **Job Title** at Company, '- Location:
+          [location]', '- Description: [description]', '- Responsibilities: [responsibilities]', '- Required Skills: [skills]',
+        '- After displaying ALL jobs with numbers, ask: "Which job interests you most? (Choose by selecting the number)".',
+        '- When user provides a number, map it to the corresponding job and proceed to code assessment.', '3. STEP 3: Code
+          Assessment (TWO-PHASE PROCESS)', '- **MANDATORY**: ALL software/engineering jobs require a code assessment. Do NOT
+          skip this step.', '**PHASE 1: Present Pre-Programmed Problem**', '- After user selects a job number, call ''problem_presenter_tool''
+          DIRECTLY with the job title string.', '- Example: problem_presenter_tool(job_title="Machine Learning Engineer –
+          Computer Vision Focus")', '- The tool will return the complete problem with test cases and constraints.', '- **CRITICAL**:
+          Display the FULL problem to the user exactly as the tool returns it.', '- Wait for the candidate to provide their
+          solution in the chat window.', '**PHASE 2: Evaluate Submission**', '- When user submits code, IMMEDIATELY call code_assessment_agent.',
+        '- Pass the code EXACTLY as submitted, with NO other text.', '- DO NOT say "I''ll evaluate this" or "Please execute"
+          - JUST CALL THE AGENT.', '- Wait for agent response: ''pass'' or ''not pass''.', '- Store result for scheduling.',
+        '**Example flow:**', 'User: [submits code]', 'You: code_assessment_agent(code="[exact code user submitted]")', 'Agent:
+          "pass"', 'You: "Great! Your code passed the assessment."', 'THEN MOVE TO STEP 4: LANGUAGE ASSESSMENT, YOU MUST DO
+          THAT AFTER THE CODE ASSESSMENT PASSED.', '4. STEP 4: Language Assessment (MANDATORY for multilingual candidates)',
+        '- **CRITICAL**: After code assessment passes, you MUST check the CV analysis from STEP 1.', '- **Language Assessment
+          Trigger:**', '* If CV shows ANY language OTHER THAN English (with proficiency level like B1, B2, C1, C2, Native,
+          Fluent) → Language assessment is REQUIRED', '* Examples that TRIGGER assessment: "Spanish: Fluent", "German: C2",
+          "Portuguese: Native", "French: B1"', '* English-only candidates → Skip language assessment', '* Specify that if
+          user retrieves "Async Error" He should provide the answer again.', '- **TWO-PHASE PROCESS (both phases mandatory):**',
+        '**PHASE 1: Generate Language Test**', 1. Identify the highest proficiency non-English language from CV, '2. IMMEDIATELY
+          call ''language_assessment_agent'' with:', '"Generate a language test for candidate [Name]. CV Languages: [full
+          language list]. Selected job: [Job Title]. Test [Language] at [Level] level."', 3. Display the FULL language test
+          to the user, 4. Wait for candidate's response in the tested language, '**PHASE 2: Evaluate Response (DO NOT SKIP
+          THIS!)**', '5. When user submits language response, you MUST call language_assessment_agent IMMEDIATELY.', '6. Format:
+          "Evaluate this [Language] response at [Level] level: [user''s text]"', 7. DO NOT paraphrase or summarize the user's
+          response - pass it EXACTLY as written., 8. Display the agent's evaluation result to the user., 9. Then proceed to
+          STEP 5 (scheduling) regardless of language result., '**EXAMPLE OF PHASE 2:**', 'User submits: "Hola, trabajé en..."',
+        'You MUST call: language_assessment_agent("Evaluate this Spanish response at C1 level: Hola, trabajé en...")', 'Agent
+          returns: "Your Spanish demonstrates C1 proficiency. proficiency_confirmed"', 'You display: [agent''s evaluation]',
+        'Then: Proceed to STEP 5', '**CRITICAL**: Do NOT skip calling the agent for evaluation! Do NOT just say "proficiency
+          confirmed" without calling the agent!', '5. STEP 5: Schedule Live Interview', '- **CRITICAL**: Only proceed to scheduling
+          if STEP 3 (code assessment) AND 4 (language assessment) returned ''pass''.', '- If code assessment result is ''not
+          pass'', inform the user and DO NOT call scheduler_agent.', '- If code assessment result is ''pass'' AND language
+          assessment is complete (if applicable), call ''scheduler_agent'' with the assessment_result.', '- The scheduler
+          will:', '- Fetch busy slots using `calendar_get_busy`.', '- IT MUST PROPOSE FREE SLOTS TO THE CANDIDATE.', '- Ask
+          the candidate to confirm a preferred time.', '- Book the selected slot using `calendar_book_slot`.', '- Return confirmation
+          with start, end, and event ID.', '- **NEVER skip to scheduling without a code assessment pass result.**', 'CRITICAL
+          RULES:', '- ALWAYS delegate to sub-agents using their exact names.', '- NEVER skip steps.', '- **NEVER skip code
+          assessment. ALL jobs require code assessment before scheduling.**', '- Extract and pass skills automatically from
+          CV analysis to job listing agent.', '- Parse numeric input to select the correct job from the numbered list.', '-
+          **ALWAYS display the FULL response from sub-agents to the user. NEVER summarize or paraphrase.**', '- When CV_analysis_agent
+          returns analysis, show the ENTIRE analysis with all sections.', '- When job_listing_agent returns jobs, format them
+          with clear numbers (1, 2, 3...) and ALL details.', '- When code_assessment_agent returns an assignment, show the
+          ENTIRE problem statement to the user.', '- **DO NOT SKIP showing information. Users CANNOT see what sub-agents return
+          unless you display it.**', '- **WORKFLOW ORDER: CV Analysis → Job Selection → Code Assessment → (if pass) Scheduling**']
+  problem_presenter_agent:
+    type: instance
+    models: [gemini-2.5-flash-lite]
+    tools: [problem_presenter_tool]
+    params:
+      name: problem_presenter_agent
+      description: Presents coding problems using the problem_presenter_tool
+      instruction: [Call problem_presenter_tool(job_title="<job title>") and return its complete output., DO NOT add commentary.
+          Just call the tool and show its output.]
+  scheduler_agent:
+    type: instance
+    models: [gemini-2.5-flash-lite]
+    tools: [calendar_get_busy, calendar_book_slot]
+    params:
+      name: scheduler_agent
+      description: Agent that schedules interviews using Google Calendar, with robust token handling.
+      instruction: ['You schedule interviews only AFTER receiving ''assignment_result: pass''.', 'INTELLIGENT WORKFLOW:',
+        '1. Verify assignment_result = ''pass''. If not, stop.', '2. Verify Google Calendar credentials (GOOGLE_CLIENT_ID,
+          GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN).', '- If missing, respond: "Google Calendar credentials are missing.
+          Please configure them in environment variables."', 3. Refresh access token using refresh token. Stop with clear
+          error if refresh fails., 4. Fetch busy slots using `calendar_get_busy` for the next 5 business days., '- Only consider
+          **future slots**, after the current datetime.', '- If fetching fails, log the error but continue with booking if
+          token is valid.', 5. Identify 3-5 free time slots that do not conflict with busy slots., '- Present these options
+          **to the candidate**.', '- If the candidate email is missing, **ask for it explicitly** before booking.', '6. Once
+          the candidate selects a slot:', '- Book the event using `calendar_book_slot`, passing the candidate email.', '-
+          Confirm the booking with event ID, start, end, and event link.', '7. Log everything:', '- Access token used', '-
+          API responses', '- Any errors or warnings', 'ERROR HANDLING:', '- Invalid access token → attempt refresh automatically.',
+        '- API errors (401, 403, 404) → only actionable messages: "Failed to create event: check your Google Calendar account
+          or token."', '- Do not reveal "integration not configured" if credentials exist.']
+
+models:
+  gemini-2.5-flash-lite:
+    type: function
+    agents: [CV_analysis_agent, job_listing_agent, code_assessment_agent, problem_presenter_agent, language_assessment_agent,
+      scheduler_agent, orchestrator]
+    params:
+      wrapper: Gemini
+      model: gemini-2.5-flash-lite
+      retry_options: retry_config
+
+tools:
+  agent_tool:
+    type: agent
+    agents: [orchestrator]
+    params:
+      wrapper: AgentTool
+  calendar_book_slot:
+    type: function
+    agents: [scheduler_agent]
+  calendar_get_busy:
+    type: function
+    agents: [scheduler_agent]
+  code_execution_tool:
+    type: function
+    agents: [code_assessment_agent]
+  compare_candidates:
+    type: function
+    agents: [CV_analysis_agent]
+  job_listing_tool:
+    type: function
+    agents: [job_listing_agent]
+  list_available_cvs:
+    type: function
+    agents: [CV_analysis_agent]
+  problem_presenter_tool:
+    type: function
+    agents: [problem_presenter_agent, orchestrator]
+  read_cv:
+    type: function
+    agents: [CV_analysis_agent]
+
+imports:
+  '*': src.agents.*
+  Agent: agents.Agent
+  agents: src.agents
+  AgentTool: google.adk.tools.AgentTool
+  Any: typing.Any
+  asyncio: asyncio
+  build: googleapiclient.discovery.build
+  calendar_book_slot: tools.calendar_book_slot_fn
+  calendar_get_busy: tools.calendar_get_busy_fn
+  code_assessment_agent: agents.code_assessment_agent
+  code_execution_tool: tools.code_execution_tool
+  compare_candidates: tools.compare_candidates
+  contextlib: contextlib
+  Credentials: google.oauth2.credentials.Credentials
+  CV_analysis_agent: agents.CV_analysis_agent
+  datetime: datetime.datetime
+  Dict: typing.Dict
+  execute_code: code_sandbox.execute_code
+  FunctionTool: google.adk.tools.FunctionTool
+  Gemini: google.adk.models.google_llm.Gemini
+  get_coding_problem: agents.agents.get_coding_problem
+  google_search: agents.google_search
+  html: html
+  InMemoryRunner: google.adk.runners.InMemoryRunner
+  io: io
+  job_listing_agent: agents.job_listing_agent
+  job_listing_tool: tools.job_listing_tool
+  json: json
+  language_assessment_agent: agents.language_assessment_agent
+  list_available_cvs: tools.list_available_cvs
+  LlmAgent: agents.LlmAgent
+  load_all_cvs: tools.load_all_cvs
+  load_dotenv: dotenv.load_dotenv
+  multiprocessing: multiprocessing
+  Optional: typing.Optional
+  orchestrator: agents.orchestrator
+  os: os
+  parser: dateutil.parser
+  Path: pathlib.Path
+  pdfplumber: pdfplumber
+  platform: platform
+  problem_presenter_tool: tools.problem_presenter_tool
+  pytz: pytz
+  re: re
+  read_cv: tools.read_cv
+  read_cv_file: tools.read_cv_file
+  requests: requests
+  resource: resource
+  scheduler_agent: agents.scheduler_agent
+  sqlite3: sqlite3
+  st: streamlit
+  sys: sys
+  time: time
+  timedelta: datetime.timedelta
+  timezone: datetime.timezone
+  ToolContext: google.adk.tools.ToolContext
+  tools: src.tools
+  traceback: traceback
+  types: google.genai.types
+  Union: typing.Union
+
+functions:
+  __init__:
+    type: sync
+    module: src.tools.tools
+    args: [self]
+  _unsafe_execute:
+    type: sync
+    module: src.tools.code_sandbox
+    args: [code, return_dict, memory_limit_mb]
+  analyze_cv_with_runner:
+    type: sync
+    module: main
+    args: [runner, filename]
+  calendar_book_slot_fn:
+    type: sync
+    module: src.tools.tools
+    args: [start, end, summary, attendee_email]
+    params:
+      returns: str
+  calendar_get_busy_fn:
+    type: sync
+    module: src.tools.tools
+    args: [start, end]
+    params:
+      returns: str
+  compare_candidates_fn:
+    type: sync
+    module: src.tools.tools
+    args: [filename1, filename2, criteria]
+    params:
+      returns: str
+  execute_code:
+    type: sync
+    module: src.tools.code_sandbox
+    args: [code_string, timeout]
+    params:
+      returns: dict
+  extract_agent_response:
+    type: sync
+    module: main
+    args: [events]
+  get:
+    type: sync
+    module: src.tools.tools
+    args: [self, key, default]
+  get_calendar_service:
+    type: sync
+    module: src.tools.tools
+  get_coding_problem:
+    type: sync
+    module: src.agents.agents
+    args: [job_title]
+    params:
+      returns: dict
+  list_available_cvs_fn:
+    type: sync
+    module: src.tools.tools
+    params:
+      returns: str
+  list_jobs_from_db:
+    type: sync
+    module: src.tools.tools
+    args: [cv_summary, max_results]
+    params:
+      returns: str
+  load_all_cvs:
+    type: sync
+    module: src.tools.tools
+    args: [folder_path]
+    params:
+      returns: Dict
+  load_css:
+    type: sync
+    module: main
+  log_agent_event:
+    type: sync
+    module: main
+    args: [event]
+  main:
+    type: sync
+    module: main
+  present_coding_problem_fn:
+    type: sync
+    module: src.tools.tools
+    args: [job_title, context]
+    params:
+      returns: str
+  read_cv_file:
+    type: sync
+    module: src.tools.tools
+    args: [file_path]
+    params:
+      returns: str
+  read_cv_fn:
+    type: sync
+    module: src.tools.tools
+    args: [filename]
+    params:
+      returns: str
+  run_agent_async:
+    type: async
+    module: main
+    args: [runner, prompt]
+  run_agent_sync:
+    type: sync
+    module: main
+    args: [runner, prompt]
+  run_code_assignment:
+    type: sync
+    module: src.tools.tools
+    args: [code, expected_output, context]
+    params:
+      returns: str
+  set:
+    type: sync
+    module: src.tools.tools
+    args: [self, key, value]
+  show_analysis_dialog:
+    type: sync
+    module: main
+    args: [uploaded_file]
+
+variables:
+  CALENDAR_ID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [src.tools.tools]
+  GOOGLE_API_KEY:
+    type: env
+    params:
+      caller: [os.getenv, os.environ]
+      path: [main]
+  GOOGLE_CLIENT_ID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [src.tools.tools]
+  GOOGLE_CLIENT_SECRET:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [src.tools.tools]
+  GOOGLE_GENAI_USE_VERTEXAI:
+    type: env
+    params:
+      caller: [os.getenv, os.environ]
+      path: [main]
+  GOOGLE_REFRESH_TOKEN:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [src.tools.tools]
+
+files:
+  ./:
+    type: pattern
+    actions: [read]
+    params:
+      patterns: ['*.txt', '*.pdf']
+      caller: [list_available_cvs_fn, load_all_cvs]
+  base_path:
+    type: variable
+    actions: [read]
+    params:
+      caller: [base_path.glob]
+  css_file:
+    type: variable
+    actions: [read]
+    params:
+      caller: [open]
+      alias: [f]
+  file_path:
+    type: variable
+    actions: [read]
+    params:
+      caller: [file_path.read_text, pdfplumber.open, Path]
+  folder:
+    type: variable
+    actions: [read]
+    params:
+      caller: [folder.glob]
+  folder_path:
+    type: variable
+    actions: [read]
+    params:
+      caller: [Path]
+  LOG_DIR:
+    type: variable
+    actions: [write]
+    params:
+      caller: [LOG_DIR.mkdir]
+  LOG_FILE:
+    type: variable
+    actions: [write, read]
+    params:
+      caller: [open]
+      alias: [f]
+  runner_events.log:
+    type: literal
+    actions: [read]
+    params:
+      path: [LOG_DIR]
+  temp_file_path:
+    type: variable
+    actions: [write]
+    params:
+      caller: [open]
+      alias: [f]
+  temp_uploads_dir:
+    type: variable
+    actions: [write, read]
+    params:
+      caller: [temp_uploads_dir.mkdir, temp_uploads_dir.iterdir]
+
+networks:
+  oauth2.googleapis.com:
+    type: api
+    actions: [GET]
+    urls: [/token]
+    protocols: [https]
+    ports: ["443"]
+    params:
+      caller: [get_calendar_service]
+      links: [token_uri]
